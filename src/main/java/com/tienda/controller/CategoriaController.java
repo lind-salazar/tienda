@@ -1,11 +1,21 @@
 package com.tienda.controller;
 
+import com.tienda.domain.Categoria;
 import com.tienda.service.CategoriaService;
+import jakarta.validation.Valid;
+import java.util.Locale;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.MessageSource;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 
 @Controller
@@ -15,6 +25,7 @@ public class CategoriaController
 {
     //Se debe comunicar con la capa de servicio
     private final CategoriaService categoriaService;
+    private final MessageSource messageSource;
     
     @GetMapping("/listado")
     public String listado(Model model)
@@ -25,4 +36,68 @@ public class CategoriaController
         
         return "categoria/listado";
     }
+    
+    //ruta para modificar o crear nuevas categorías
+    @PostMapping("/guardar")
+    public String guardar(@Valid Categoria categoria,
+            BindingResult bindingResult,
+            @RequestParam(value="imagenFile", required = false) MultipartFile imagenFile,
+            RedirectAttributes redirectAttributes)
+    {
+        String titulo = "todoOk";
+        String mensaje = "mensaje.actualizado";
+        
+        if (bindingResult.hasErrors()) 
+        {
+            titulo = "error";
+            mensaje = "categoria.error04";
+        }
+        else
+        {
+            try
+            {
+                categoriaService.save(categoria, imagenFile);
+            }
+            catch(DataIntegrityViolationException e)
+            {
+                titulo = "error";
+                mensaje = "categoria.error05";
+            }
+            
+            redirectAttributes.addAttribute(titulo, messageSource.getMessage(mensaje, null, Locale.getDefault()));
+        }
+        return "redirect:/categoria/listado";
+    }
+    
+    //Ruta para eliminar categorias
+    @PostMapping("/eliminar")
+    public String eliminar(@RequestParam Integer idCategoria, RedirectAttributes redirectAttributes) {
+        String titulo = "todoOk";
+        String mensaje = "mensaje.eliminado";
+        
+        try 
+        {
+            categoriaService.delete(idCategoria);
+        } 
+        catch (IllegalArgumentException e) 
+        {            
+            titulo = "error";
+            mensaje = "categoria.error01";
+        } 
+        catch (IllegalStateException e) 
+        {
+            titulo = "error";
+            mensaje = "categoria.error02";
+        } 
+        catch (Exception e) 
+        {
+            titulo = "error";
+            mensaje = "categoria.error03";
+        }
+        
+        redirectAttributes.addAttribute(titulo, messageSource.getMessage(mensaje, null, Locale.getDefault()));
+        
+        return "redirect:/categoria/listado";
+    }
+    
 }

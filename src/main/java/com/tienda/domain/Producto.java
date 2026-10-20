@@ -24,9 +24,7 @@ public class Producto implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name="id_producto")
-    private Integer idProducto;
-    
-    private Integer idCategoria;
+    private Integer idProducto;   
     
     @Column(unique=true, nullable=false, length=50)
     @NotBlank
@@ -51,4 +49,8 @@ public class Producto implements Serializable {
     
     @Column(nullable=false)
     private boolean activo;
+    
+    @ManyToOne
+    @JoinColumn(name="id_categoria")
+    private Categoria categoria;
 }

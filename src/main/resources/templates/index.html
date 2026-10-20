@@ -7,8 +7,9 @@
     <body>
         <header th:replace="~{general/fragmentos :: header}"></header>
         
-        <hr>
-        <button type="button" class="btn btn-dark">[[#{accion.actualizar}]]</button>
+        <section th:replace="~{consultas/fragmentos :: tabs}"></section>
+        
+        <section th:replace="~{consultas/fragmentos :: tarjetas(true)}"></section>
         
         <footer th:replace="~{general/fragmentos :: footer}"></footer>
 

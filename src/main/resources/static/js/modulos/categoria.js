@@ -1,9 +1,12 @@
 // Carga los datos de la categoría en el modal Agregar o Editar
 document.addEventListener('DOMContentLoaded', function () {
     const modal = document.getElementById('categoriaModal');
-    if (!modal) {
+    
+    if (!modal) 
+    {
         return;
     }
+    
     const form = document.getElementById('categoriaForm');
     const header = document.getElementById('categoriaModalHeader');
     const titulo = document.getElementById('categoriaModalTitulo');

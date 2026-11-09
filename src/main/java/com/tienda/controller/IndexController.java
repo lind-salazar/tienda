@@ -28,26 +28,4 @@ public class IndexController
         
         return "index";
     }
-    
-    @GetMapping("/consultas/{idCategoria}")
-    public String muestraProductosEnIndex(@PathVariable("idCategoria") Integer idCategoria, Model model)
-    {
-        model.addAttribute("idCategoriaActual", idCategoria);
-        var categoriaOpt = categoriaService.getCategoria(idCategoria);
-        
-        if(categoriaOpt.isEmpty())
-        {
-            model.addAttribute("productos", java.util.Collections.EMPTY_LIST);
-        }
-        else
-        {
-            var productos = categoriaOpt.get().getProductos();
-            model.addAttribute("productos", productos);
-        }              
-        
-        var categorias = categoriaService.getCategorias(true);
-        model.addAttribute("categorias", categorias);
-        
-        return "index";
-    }
 }

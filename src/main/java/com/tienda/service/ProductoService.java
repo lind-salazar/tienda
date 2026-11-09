@@ -69,4 +69,25 @@ public class ProductoService {
             throw new IllegalStateException("No se pudo eliminar la producto: " + idProducto, e);
         }
     }
+    
+    //Se implementa el servicio de la consulta derivada
+    @Transactional(readOnly = true)
+    public List<Producto> consultaDerivada(double precioInf, double precioSup) 
+    {
+       return productoRepository.findByPrecioBetweenOrderByPrecioAsc(precioInf, precioSup);
+    }
+    
+    //Se implementa el servicio de la consulta JPQL
+    @Transactional(readOnly = true)
+    public List<Producto> consultaJPQL(double precioInf, double precioSup) 
+    {
+       return productoRepository.consultaJPQL(precioInf, precioSup);
+    }
+    
+    //Se implementa el servicio de la consulta SQL
+    @Transactional(readOnly = true)
+    public List<Producto> consultaSQL(double precioInf, double precioSup) 
+    {
+       return productoRepository.consultaSQL(precioInf, precioSup);
+    }
 }

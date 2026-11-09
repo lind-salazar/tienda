@@ -40,7 +40,7 @@ public class ProjectConfig implements WebMvcConfigurer {
         return resolver;
     }
     
-        @Bean
+    @Bean
     public LocaleResolver localeResolver() {
         var slr = new SessionLocaleResolver();
         slr.setDefaultLocale(Locale.getDefault());

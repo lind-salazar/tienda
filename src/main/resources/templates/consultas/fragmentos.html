@@ -60,3 +60,41 @@
         </div>
     </div>
 </section>
+
+<!-- Fragmento #3 para mostrar los formularios en consultas y la praxtica #2 -->
+<section th:fragment="consultas" class="row row-cols-4 p-2">
+    <div th:replace="~{consultas/fragmentos :: frmConsulta('primary', #{consultas.derivadas}, 'consultaDerivada')}"/>
+    <div th:replace="~{consultas/fragmentos :: frmConsulta('warning', #{consultas.jpql}, 'consultaJPQL')}"/>
+    <div th:replace="~{consultas/fragmentos :: frmConsulta('success', #{consultas.sql}, 'consultaSQL')}"/>
+    <div class="card"><h5>Práctica 2</h5></div>    
+</section>
+
+<!-- Fragmento #4 para mostrar el formulario de consulta según parámetros -->
+
+<section th:fragment="frmConsulta(colorFrm, textoFrm, rutaFrm)">
+    <form method="post" th:action='@{${rutaFrm}}' class="was-validated">
+        <div class="card p-2">            
+            <div class="card-header text-center text-white" th:classappend="${'bg-' + colorFrm}">
+                <h5>[[${textoFrm}]]</h5>
+            </div>
+        </div>
+        
+        <div class="card-body">
+            <div class="mb-3">
+                <label>[[#{consultas.precio.inferior}]]</label>
+                <input type="number" name="precioInf" th:value="${precioInf}" class="form-control" min="0" required>
+            </div>
+            
+            <div class="mb-3">
+                <label>[[#{consultas.precio.superior}]]</label>
+                <input type="number" name="precioSup" th:value="${precioSup}" class="form-control" min="0" required>
+            </div>
+        </div>
+        
+        <div class="card-footer text-center">
+            <button type="submit" class="btn text-white" th:classappend="${'btn-' + colorFrm}">
+                <i class="fa-solid fa-magnifying-glass"></i>[[${textoFrm}]]
+            </button>
+        </div>
+    </form>
+</section>

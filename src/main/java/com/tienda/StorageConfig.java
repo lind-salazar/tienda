@@ -27,6 +27,5 @@ public class StorageConfig {
             GoogleCredentials credentials = GoogleCredentials.fromStream(inputStream);
             return StorageOptions.newBuilder().setCredentials(credentials).build().getService();
         }
-    }
-    
+    }    
 }

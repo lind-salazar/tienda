@@ -18,92 +18,75 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/producto")
-public class ProductoController 
-{
+public class ProductoController {
+
     //Se debe comunicar con la capa de servicio
     private final ProductoService productoService;
     private final CategoriaService categoriaService;
     private final MessageSource messageSource;
-    
+
     @GetMapping("/listado")
-    public String listado(Model model)
-    {
+    public String listado(Model model) {
         var productos = productoService.getProductos(false);
         model.addAttribute("productos", productos);
         model.addAttribute("totalProductos", productos.size());
-        
+
         var categorias = categoriaService.getCategorias(true);
         model.addAttribute("categorias", categorias);
         model.addAttribute("totalCategorias", categorias.size());
-        
+
         return "producto/listado";
     }
-    
+
     //ruta para modificar o crear nuevas categorías
     @PostMapping("/guardar")
     public String guardar(@Valid Producto producto,
             BindingResult bindingResult,
-            @RequestParam(value="imagenFile", required = false) MultipartFile imagenFile,
-            RedirectAttributes redirectAttributes)
-    {
+            @RequestParam(value = "imagenFile", required = false) MultipartFile imagenFile,
+            RedirectAttributes redirectAttributes) {
         String titulo = "todoOk";
         String mensaje = "mensaje.actualizado";
-        
-        if (bindingResult.hasErrors()) 
-        {
+
+        if (bindingResult.hasErrors()) {
             titulo = "error";
             mensaje = "producto.error04";
-        }
-        else
-        {
-            try
-            {
+        } else {
+            try {
                 productoService.save(producto, imagenFile);
-            }
-            catch(DataIntegrityViolationException e)
-            {
+            } catch (DataIntegrityViolationException e) {
                 titulo = "error";
                 mensaje = "producto.error05";
             }
-            
+
             redirectAttributes.addAttribute(titulo, messageSource.getMessage(mensaje, null, Locale.getDefault()));
         }
         return "redirect:/producto/listado";
     }
-    
+
     //Ruta para eliminar productos
     @PostMapping("/eliminar")
     public String eliminar(@RequestParam Integer idProducto, RedirectAttributes redirectAttributes) {
         String titulo = "todoOk";
         String mensaje = "mensaje.eliminado";
-        
-        try 
-        {
+
+        try {
             productoService.delete(idProducto);
-        } 
-        catch (IllegalArgumentException e) 
-        {            
+        } catch (IllegalArgumentException e) {
             titulo = "error";
             mensaje = "producto.error01";
-        } 
-        catch (IllegalStateException e) 
-        {
+        } catch (IllegalStateException e) {
             titulo = "error";
             mensaje = "producto.error02";
-        } 
-        catch (Exception e) 
-        {
+        } catch (Exception e) {
             titulo = "error";
             mensaje = "producto.error03";
         }
-        
+
         redirectAttributes.addAttribute(titulo, messageSource.getMessage(mensaje, null, Locale.getDefault()));
-        
+
         return "redirect:/producto/listado";
-    }
-    
+    }   
 }

@@ -96,4 +96,15 @@ public class ConsultaController
         
         return "consultas/listado";
     } 
+    
+    // Práctica 2: Llamada a la consulta por filtro
+    @PostMapping("/consultaPractica2")
+    public String consultaPractica2(@RequestParam("filtro") String filtro, Model model) {
+
+        var productos = productoService.consultaPractica2(filtro);
+        model.addAttribute("productos", productos);
+        model.addAttribute("filtro", filtro); // Para mantener el valor en el input
+
+        return "consultas/listado";
+    }
 }

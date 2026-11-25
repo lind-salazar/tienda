@@ -1,103 +1,89 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.tienda;
 
+import com.tienda.domain.Ruta;
+import com.tienda.service.RutaService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 public class SecurityConfig {
-    //Se establecen las rutas que se deben autorizar
 
-    //Rutas que todos pueden acceder o utilizar    
-    public static final String[] PUBLIC_URL = {
-        "/", "/index", "/carrito/**", "/consultas/**", "/registro/**",
-        "/fav/**", "/login", "/acceso_denegado", "/js/**", "/webjars/**"
-    };
-
-    //Rutas que un USUARIO puede acceder -autenticado-
-    public static final String[] USUARIO_URLS = {
-        "/facturar/carrito"
-    };
-
-    //Rutas que un VENDEDOR o ADMIN pueden acceder 
-    public static final String[] VENDEDOR_OR_ADMIN_URL = {
-        "/categoria/listado", "/producto/listado", "/usuario/listado"
-    };
-
-    //Rutas que un ADMIN puede acceder 
-    public static final String[] ADMIN_URL = {
-        "/categoria/**", "/producto/**", "/usuario/**"
-    };
-
-    //Define el proceso de autorización y parte de autenticación
+    //Este método es quien genera el proceso de autorización...
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http.authorizeHttpRequests(request -> request
-                .requestMatchers(PUBLIC_URL).permitAll()
-                .requestMatchers(USUARIO_URLS).hasRole("USUARIO")
-                .requestMatchers(VENDEDOR_OR_ADMIN_URL).hasAnyRole("VENDEDOR", "ADMIN")
-                .requestMatchers(ADMIN_URL).hasRole("ADMIN")
-                .anyRequest().authenticated()
-        ).formLogin(form -> form
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, @Lazy RutaService rutaService)
+            throws Exception {
+
+        var rutas = rutaService.getRutas();
+
+        http.authorizeHttpRequests(requests -> {
+            for (Ruta ruta : rutas) {
+                if (ruta.isRequiereRol()) {
+                    requests.requestMatchers(ruta.getRuta()).hasRole(ruta.getRol().getRol());
+                } else {
+                    requests.requestMatchers(ruta.getRuta()).permitAll();
+                }
+            }
+            requests.anyRequest().authenticated();
+        });
+        http.formLogin(form -> form // Configuración de formulario de login
                 .loginPage("/login")
                 .loginProcessingUrl("/login")
                 .defaultSuccessUrl("/", true)
                 .failureUrl("/login?error=true")
                 .permitAll()
-        ).logout(logout -> logout
+        ).logout(logout -> logout // Configuración de logout
                 .logoutUrl("/logout")
                 .logoutSuccessUrl("/login?logout=true")
                 .invalidateHttpSession(true)
                 .deleteCookies("JSESSIONID")
                 .permitAll()
-        ).exceptionHandling(exception -> exception
+        ).exceptionHandling(exceptions -> exceptions // Manejo de excepciones
                 .accessDeniedPage("/acceso_denegado")
-        ).sessionManagement(session -> session
+        ).sessionManagement(session -> session // Configuración de sesiones
                 .maximumSessions(1)
                 .maxSessionsPreventsLogin(false)
         );
-
         return http.build();
     }
 
-    //Método para generar claves encriptadas
     @Bean
-    public PasswordEncoder passwordEncoder(){
+    public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
-    
-    //Método temporal para crear usuarios en memoria
-    @Bean
-    public UserDetailsService users(PasswordEncoder passwordEncoder){
-        UserDetails usuario1 = User.builder()
-                .username("juan")
-                .password(passwordEncoder.encode("123"))
-                .roles("ADMIN")
-                .build();
-        
-        UserDetails usuario2 = User.builder()
-                .username("rebeca")
-                .password(passwordEncoder.encode("456"))
-                    .roles("VENDEDOR")
-                .build();
-        
-        UserDetails usuario3 = User.builder()
-                .username("pedro")
-                .password(passwordEncoder.encode("789"))
-                    .roles("USUARIO")
-                .build();
-        
-        return new InMemoryUserDetailsManager(usuario1, usuario2, usuario3);
-    }    
+
+    //Este método será reemplazado la siguiente semana
+//    @Bean
+//    public UserDetailsService users(PasswordEncoder passwordEncoder) {
+//        UserDetails juan = User.builder()
+//                .username("juan")
+//                .password(passwordEncoder.encode("123"))
+//                .roles("ADMIN")
+//                .build();
+//        UserDetails rebeca = User.builder()
+//                .username("rebeca")
+//                .password(passwordEncoder.encode("456"))
+//                .roles("VENDEDOR")
+//                .build();
+//        UserDetails pedro = User.builder()
+//                .username("pedro")
+//                .password(passwordEncoder.encode("789"))
+//                .roles("USUARIO") // Consistent con tu configuración
+//                .build();
+//        return new InMemoryUserDetailsManager(juan, rebeca, pedro);
+//    }
+    @Autowired
+    public void configurerGlobal(AuthenticationManagerBuilder build,
+            @Lazy PasswordEncoder passwordEncoder,
+            @Lazy UserDetailsService userDetailsService) throws Exception {
+        build.userDetailsService(userDetailsService).passwordEncoder(passwordEncoder);
+    }
+
 }

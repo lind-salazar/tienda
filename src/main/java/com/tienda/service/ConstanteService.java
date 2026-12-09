@@ -2,21 +2,21 @@ package com.tienda.service;
 
 import com.tienda.domain.Constante;
 import com.tienda.repository.ConstanteRepository;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class ConstanteService {
 
     private final ConstanteRepository constanteRepository;
-
-    public ConstanteService(ConstanteRepository constanteRepository) {
-        this.constanteRepository = constanteRepository;
-    }
 
     @Transactional(readOnly = true)
     public List<Constante> getConstantes() {
@@ -53,5 +53,14 @@ public class ConstanteService {
     @Transactional(readOnly = true)
     public Optional<Constante> findByAtributo(String atributo) {
         return constanteRepository.findByAtributo(atributo);
+    }
+    
+    @Transactional(readOnly = true)
+    public double convertiaADolar(BigDecimal montoColones) {
+        Optional<Constante> constante = constanteRepository.findByAtributo("dolar");
+        
+        double tCambio = Double.parseDouble(constante.isPresent() ? constante.get().getValor() : "460");
+        double dolares = montoColones.divide(BigDecimal.valueOf(tCambio),2,RoundingMode.HALF_UP).doubleValue();
+        return dolares;
     }
 }
